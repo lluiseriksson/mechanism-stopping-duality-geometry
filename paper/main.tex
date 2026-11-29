@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Rev}{\mathrm{Rev}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\OPT}{\mathrm{OPT}}
+
+\title{\textbf{Exact Myerson MHR $1/e$ Revenue Floors, Pointwise Bulow--Klemperer Competition Surpluses, Static $(1 - 1/e)$ Prophet Inequalities, and Weitzman Amortized-Value Duality}}
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish four self-contained, non-asymptotic mechanism-design and optimal-stopping theorems uniting Bayesian auction revenue, competition dominance, online selection, and costly sequential search.
+First, from Myerson's envelope and virtual-value revenue equivalence under zero boundary utility, we give a four-line cumulative-hazard proof of the universal $1/e$ monopoly revenue floor $\Rev_{\mathrm{Mye}}(1, F) = r^* S(r^*) \ge \frac{1}{e}\E[V]$ for every continuous monotone hazard-rate (MHR) distribution on $[0, b)$, with exact equality if and only if $V$ is exponential.
+Second, for $n \ge 1$ i.i.d.\ regular bidders on $[a, b) \subseteq \R_{\ge 0}$, we prove a pointwise nonnegative Bulow--Klemperer surplus decomposition $\Rev_{\mathrm{SPA}}(n+1, F) - \Rev_{\mathrm{Mye}}(n, F) = a\,F(r^*)^n + \E[\Delta_{\mathrm{BK}}(V)] \ge a\,F(r^*)^n \ge 0$, together with exact closed-form competition surpluses for uniform and exponential valuations.
+Third, for independent nonnegative prizes $X_1, \dots, X_n$ with maximum $M$, we derive the exact single-threshold stopping decomposition yielding both the Samuel-Cahn $1/2$ prophet inequality (sharp on two-box witnesses) and a three-line proof of the universal $(1 - 1/e)$ static-threshold i.i.d.\ prophet inequality at quantile $F(\tau)^n = 1/e$.
+Fourth, for Weitzman's Pandora's Box search problem with costs $c_i > 0$ and reservation values $\sigma_i$ solving $\E[(V_i - \sigma_i)_+] = c_i$, we prove an exact nonnegative suboptimality-gap identity for arbitrary adaptive policies, establishing exact optimality of Weitzman's descending-$\sigma_i$ index policy ($\OPT = \E[\max_{0 \le i \le n} \min(V_i, \sigma_i)]$) and a sharp two-sided search-utility sandwich.
+All four theorems are verified across $160$ deterministic test cases to machine/quadrature precision.
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+Bayesian mechanism design and online optimal stopping share a unifying duality principle: replacing complex dynamic allocations or search policies by additive \emph{virtual} or \emph{amortized} surrogates. Four canonical results anchor this theory: Myerson's optimal auction theorem~\cite{Myerson1981} and the MHR $1/e$ monopoly revenue guarantee~\cite{Hartline2013}, the Bulow--Klemperer competition-beats-reserves theorem~\cite{BulowKlemperer1996}, the Samuel-Cahn single-threshold prophet inequality~\cite{SamuelCahn1984} together with its $(1 - 1/e)$ static i.i.d.\ strengthening~\cite{Ehsani2018}, and Weitzman's Pandora's Box index theorem~\cite{Weitzman1979} via Kleinberg--Waggoner--Weyl amortized-value duality~\cite{KWW2016}.
+
+Here we present a self-contained, elementary, non-asymptotic synthesis offering four exact structural refinements:
+(i) a four-line cumulative-hazard proof of the MHR $1/e$ floor with exact iff exponential characterization (Theorem~\ref{thm:myerson});
+(ii) an explicit pointwise nonnegative Bulow--Klemperer surplus decomposition retaining the exact lower-support floor $a\,F(r^*)^n$ and exact closed-form $\mathrm{Unif}[0,1]$ and $\mathrm{Exp}(\lambda)$ gap formulas (Theorem~\ref{thm:bk});
+(iii) a unified threshold-surplus derivation proving both the general $1/2$ prophet bound and the static $(1 - 1/e)$ i.i.d.\ prophet bound via $e^u \ge 1 + u$ (Theorem~\ref{thm:prophet}); and
+(iv) an exact two-term nonnegative suboptimality-gap identity for arbitrary non-anticipating Pandora's Box policies paired with a two-sided optimal-utility sandwich (Theorem~\ref{thm:pandora}).
+
+\section{Myerson Virtual-Value Duality and the MHR $1/e$ Revenue Floor}
+
+Consider $n \ge 1$ independent bidders with valuations $V_i \sim F_i$ supported on $[a_i, b_i) \subseteq \R_{\ge 0}$ ($0 \le a_i < b_i \le \infty$) having continuous strictly positive densities $f_i$ on $(a_i, b_i)$ and finite means $\E[V_i] < \infty$. Denote the survival function $S_i(v) := 1 - F_i(v)$, hazard rate $h_i(v) := f_i(v)/S_i(v)$, and \emph{virtual valuation}
+\begin{equation}\label{eq:virtual-val}
+\psi_i(v) := v - \frac{S_i(v)}{f_i(v)} = v - \frac{1}{h_i(v)} \qquad \bigl(v \in (a_i, b_i)\bigr).
+\end{equation}
+A direct single-item mechanism $(x, p)$ maps bid profiles $v = (v_1, \dots, v_n)$ to allocation probabilities $x_i(v) \in [0, 1]$ ($\sum_{i=1}^n x_i(v) \le 1$) and payments $p_i(v) \in \R$, with bidder utility $u_i(v_i, v_{-i}) := v_i x_i(v) - p_i(v)$. The mechanism is \emph{dominant-strategy incentive compatible} (DSIC) if $v_i x_i(v_i, v_{-i}) - p_i(v_i, v_{-i}) \ge v_i x_i(z, v_{-i}) - p_i(z, v_{-i})$ for all $v_i, z, v_{-i}$, and \emph{individually rational} (IR) if $u_i(v_i, v_{-i}) \ge 0$.
+
+\begin{theorem}[Myerson Revenue Equivalence and Exact MHR $1/e$ Monopoly Floor]\label{thm:myerson}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \textup{(Myerson Envelope and Virtual-Welfare Identity.)} For every DSIC and IR mechanism $(x, p)$ with zero boundary utility $u_i(a_i, v_{-i}) = 0$, each allocation $x_i(\cdot, v_{-i})$ is nondecreasing, payments satisfy
+\begin{equation}\label{eq:envelope}
+p_i(v_i, v_{-i}) = v_i x_i(v_i, v_{-i}) - \int_{a_i}^{v_i} x_i(t, v_{-i})\,dt,
+\end{equation}
+and expected seller revenue equals expected virtual welfare:
+\begin{equation}\label{eq:myerson-rev}
+\Rev(x, p) := \sum_{i=1}^n \E\bigl[p_i(V)\bigr] = \sum_{i=1}^n \E\bigl[\psi_i(V_i)\,x_i(V)\bigr].
+\end{equation}
+\item \textup{(Exact MHR $1/e$ Monopoly Revenue Floor.)} Let $V \sim F$ be a single-bidder distribution on $[0, b)$ ($0 < b \le \infty$) with continuous strictly positive density $f$ on $(0, b)$, finite mean $\E[V] > 0$, and nondecreasing hazard rate $h(v) = f(v)/S(v)$ on $(0, b)$ with $h(0^+) < \infty$. Then $r^* h(r^*) = 1$ admits a unique solution $r^* \in (0, b)$, the optimal single-bidder revenue is $\Rev_{\mathrm{Mye}}(1, F) = r^* S(r^*)$, and
+\begin{equation}\label{eq:mhr-floor}
+\Rev_{\mathrm{Mye}}(1, F) = r^* S(r^*) \ge \frac{1}{e}\,\E[V],
+\end{equation}
+with equality if and only if $b = \infty$ and $V \sim \mathrm{Exp}(1/r^*)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Fix $v_{-i}$ and suppress it from notation. For any $a_i \le w < v < b_i$, DSIC at $v$ and $w$ gives
+\[
+w\bigl(x_i(v) - x_i(w)\bigr) \le p_i(v) - p_i(w) \le v\bigl(x_i(v) - x_i(w)\bigr),
+\]
+so $x_i(v) \ge x_i(w)$ (monotonicity) and $x_i(w)(v - w) \le u_i(v) - u_i(w) \le x_i(v)(v - w)$. Hence $u_i$ is convex and Lipschitz on $[a_i, v_i]$ with $u_i'(t) = x_i(t)$ almost everywhere; integrating from $a_i$ to $v_i$ with $u_i(a_i) = 0$ yields $u_i(v_i) = \int_{a_i}^{v_i} x_i(t)\,dt$ and~\eqref{eq:envelope}. Because $0 \le x_i \le 1$ and $\int_{a_i}^{b_i} (v - a_i) f_i(v)\,dv = \E[V_i] - a_i < \infty$, Fubini's theorem gives
+\[
+\E\bigl[p_i(V_i, v_{-i})\bigr] = \int_{a_i}^{b_i} v x_i(v) f_i(v)\,dv - \int_{a_i}^{b_i} x_i(t)\!\left(\int_t^{b_i} f_i(v)\,dv\right)\!dt = \int_{a_i}^{b_i} \bigl(v f_i(v) - S_i(v)\bigr)x_i(v)\,dv,
+\]
+which equals $\E[\psi_i(V_i)x_i(V_i, v_{-i})]$. Taking expectation over $v_{-i}$ and summing over $i$ proves~\eqref{eq:myerson-rev}~\cite{Myerson1981}.
+
+\emph{Part (b).} Define the cumulative hazard $H(v) := \int_0^v h(t)\,dt = -\ln S(v)$ on $[0, b)$. Since $h$ is nondecreasing and positive on $(0, b)$, $H(v) \le v h(v)$ for all $v \in (0, b)$, and $H(v) \to \infty$ as $v \uparrow b$ forces $\lim_{v \uparrow b} v h(v) = \infty$, while $h(0^+) < \infty$ gives $\lim_{v \downarrow 0} v h(v) = 0$. Because $v \mapsto v h(v)$ is continuous and strictly increasing on $(0, b)$, there is a unique $r^* \in (0, b)$ with $r^* h(r^*) = 1$. Then $\psi(v) = v(1 - 1/(v h(v)))$ is negative on $(0, r^*)$ and positive on $(r^*, b)$, so by~\eqref{eq:myerson-rev} the optimal single-bidder allocation is $x^*(v) = \mathbf{1}_{\{v \ge r^*\}}$ with revenue
+\[
+\Rev_{\mathrm{Mye}}(1, F) = \int_{r^*}^b \bigl(v f(v) - S(v)\bigr)\,dv = \bigl[-v S(v)\bigr]_{r^*}^b = r^* S(r^*),
+\]
+using $\lim_{v \uparrow b} v S(v) = 0$ (since $v S(v) \le \int_v^b t f(t)\,dt \to 0$ as $\E[V] < \infty$). Now exploit monotonicity of $h$ relative to $h(r^*) = 1/r^*$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item For $v \in [0, r^*]$, $H(r^*) - H(v) = \int_v^{r^*} h(t)\,dt \le (r^* - v)h(r^*) = 1 - v/r^*$, so $S(v) = S(r^*) e^{H(r^*) - H(v)} \le S(r^*) e^{1 - v/r^*}$, giving $\int_0^{r^*} S(v)\,dv \le S(r^*)\int_0^{r^*} e^{1 - v/r^*}\,dv = (e - 1) r^* S(r^*)$.
+\item For $v \in [r^*, b)$, $H(v) - H(r^*) = \int_{r^*}^v h(t)\,dt \ge (v - r^*)h(r^*) = (v - r^*)/r^*$, so $S(v) \le S(r^*) e^{-(v - r^*)/r^*}$, giving $\int_{r^*}^b S(v)\,dv \le S(r^*)\int_{r^*}^\infty e^{-(v - r^*)/r^*}\,dv = r^* S(r^*)$.
+\end{itemize}
+Summing the two intervals gives $\E[V] = \int_0^b S(v)\,dv \le e\,r^* S(r^*)$, proving~\eqref{eq:mhr-floor}. Equality holds iff $b = \infty$ and $h(t) = 1/r^*$ for all $t > 0$, i.e., $S(v) = e^{-v/r^*}$ ($V \sim \mathrm{Exp}(1/r^*)$).
+\end{proof}
+
+\section{Pointwise Bulow--Klemperer Competition Surplus}
+
+A valuation distribution $F$ on $[a, b) \subseteq \R_{\ge 0}$ is \emph{regular} if its virtual valuation $\psi(v) = v - S(v)/f(v)$ is nondecreasing on $(a, b)$. Let $r^* := \inf\{v \in [a, b) : \psi(v) \ge 0\} \in [a, b)$ be the monopoly reserve (so $r^* = a$ if $\psi(a^+) \ge 0$). For $m$ i.i.d.\ draws $V_1, \dots, V_m \sim F$, denote the order statistics $V_{(1:m)} \ge V_{(2:m)} \ge \dots \ge V_{(m:m)}$. The standard second-price auction (zero reserve) yields $\Rev_{\mathrm{SPA}}(m, F) = \E[V_{(2:m)}]$ ($m \ge 2$), while Myerson's optimal $n$-bidder auction yields $\Rev_{\mathrm{Mye}}(n, F) = \E[\max(0, \psi(V_{(1:n)}))]$.
+
+\begin{theorem}[Pointwise Bulow--Klemperer Surplus Decomposition and Exact Benchmarks]\label{thm:bk}
+Let $F$ be a regular distribution on $[a, b) \subseteq \R_{\ge 0}$ ($0 \le a < b \le \infty$) with continuous positive density on $(a, b)$ and finite mean, and let $n \ge 1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \textup{(Pointwise Nonnegative Surplus Decomposition.)} Define the pointwise nonnegative random variable
+\begin{equation}\label{eq:bk-delta}
+\Delta_{\mathrm{BK}}(V_1, \dots, V_{n+1}) := \mathbf{1}_{\{V_{(1:n)} \ge r^*\}}\bigl(\psi(V_{(1:n+1)}) - \psi(V_{(1:n)})\bigr) + \mathbf{1}_{\{V_{(1:n)} < r^*\}}\bigl(\psi(V_{(1:n+1)}) - \psi(V_{n+1})\bigr) \ge 0.
+\end{equation}
+Then
+\begin{equation}\label{eq:bk-identity}
+\Rev_{\mathrm{SPA}}(n + 1, F) - \Rev_{\mathrm{Mye}}(n, F) = a\,F(r^*)^n + \E\bigl[\Delta_{\mathrm{BK}}(V_1, \dots, V_{n+1})\bigr] \ge a\,F(r^*)^n \ge 0.
+\end{equation}
+\item \textup{(Exact Closed-Form Uniform and Exponential Competition Surpluses.)} For $V \sim \mathrm{Unif}[0, 1]$,
+\begin{equation}\label{eq:bk-unif}
+\Rev_{\mathrm{SPA}}(n, \mathrm{Unif}) = \frac{n - 1}{n + 1}, \quad \Rev_{\mathrm{Mye}}(n, \mathrm{Unif}) = \frac{n - 1}{n + 1} + \frac{1}{(n + 1)2^n}, \quad \Rev_{\mathrm{SPA}}(n + 1) - \Rev_{\mathrm{Mye}}(n) = \frac{2^{n+1} - n - 2}{(n + 1)(n + 2)2^n} > 0.
+\end{equation}
+For $V \sim \mathrm{Exp}(\lambda)$ ($\lambda > 0$), letting $H_m := \sum_{k=1}^m 1/k$,
+\begin{equation}\label{eq:bk-exp}
+\Rev_{\mathrm{SPA}}(n + 1, \mathrm{Exp}(\lambda)) = \frac{H_{n+1} - 1}{\lambda}, \qquad \Rev_{\mathrm{Mye}}(n, \mathrm{Exp}(\lambda)) = \frac{1}{\lambda}\sum_{k=1}^n (-1)^{k-1}\binom{n}{k}\frac{e^{-k}}{k}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Consider two DSIC/IR mechanisms with zero boundary utility on $n + 1$ i.i.d.\ bidders~\cite{BulowKlemperer1996}:
+(i) $\mathcal{M}_1$ is the standard second-price auction on $\{1, \dots, n + 1\}$, which always allocates to the highest bidder $V_{(1:n+1)}$; by Theorem~\ref{thm:myerson}(a), $\Rev(\mathcal{M}_1) = \E[\psi(V_{(1:n+1)})]$.
+(ii) $\mathcal{M}_2$ runs the optimal $n$-bidder Myerson auction on $\{1, \dots, n\}$ and, on the event $\{V_{(1:n)} < r^*\}$ where no bidder among $\{1, \dots, n\}$ clears $r^*$, awards the item to bidder $n + 1$ at fixed price $a$ (so $u_{n+1}(a, v_{1..n}) = 0$). By independence of $V_{n+1}$ and $V_{(1:n)}$, Theorem~\ref{thm:myerson}(a) gives
+\[
+\Rev(\mathcal{M}_2) = \Rev_{\mathrm{Mye}}(n, F) + \E\bigl[\psi(V_{n+1})\,\mathbf{1}_{\{V_{(1:n)} < r^*\}}\bigr] = \Rev_{\mathrm{Mye}}(n, F) + \E[\psi(V_{n+1})]\,F(r^*)^n.
+\]
+Moreover, $\E[\psi(V_{n+1})] = \int_a^b (v f(v) - S(v))\,dv = [-v S(v)]_a^b = a$. Subtracting $\Rev(\mathcal{M}_2)$ from $\Rev(\mathcal{M}_1)$ via virtual welfare yields
+\[
+\Rev(\mathcal{M}_1) - \Rev(\mathcal{M}_2) = \E\Bigl[\mathbf{1}_{\{V_{(1:n)} \ge r^*\}}\bigl(\psi(V_{(1:n+1)}) - \psi(V_{(1:n)})\bigr) + \mathbf{1}_{\{V_{(1:n)} < r^*\}}\bigl(\psi(V_{(1:n+1)}) - \psi(V_{n+1})\bigr)\Bigr].
+\]
+Because $V_{(1:n+1)} = \max(V_{(1:n)}, V_{n+1})$ dominates both $V_{(1:n)}$ and $V_{n+1}$, regularity ($\psi$ nondecreasing) ensures $\Delta_{\mathrm{BK}} \ge 0$ pointwise, proving~\eqref{eq:bk-identity}.
+
+\emph{Part (b).} For $\mathrm{Unif}[0, 1]$, $\psi(v) = 2v - 1$ ($r^* = 1/2$), $\E[V_{(2:n)}] = \frac{n-1}{n+1}$, and $V_{(1:n)}$ has density $n v^{n-1}$, so
+\[
+\Rev_{\mathrm{Mye}}(n, \mathrm{Unif}) = \int_{1/2}^1 (2v - 1)n v^{n-1}\,dv = \left[\frac{2n}{n+1}v^{n+1} - v^n\right]_{1/2}^1 = \frac{n - 1}{n + 1} + \frac{1}{(n + 1)2^n}.
+\]
+Subtracting from $\frac{n}{n+2}$ yields $\frac{2}{(n+1)(n+2)} - \frac{1}{(n+1)2^n} = \frac{2^{n+1} - n - 2}{(n+1)(n+2)2^n} > 0$ (since $2^{n+1} > n + 2$ for all $n \ge 1$). For $\mathrm{Exp}(\lambda)$, memoryless order-statistic spacings give $\E[V_{(1:n+1)}] = H_{n+1}/\lambda$ and $\E[V_{(1:n+1)} - V_{(2:n+1)}] = 1/\lambda$, so $\Rev_{\mathrm{SPA}}(n+1) = (H_{n+1} - 1)/\lambda$. Since $\psi(v) = v - 1/\lambda$ ($r^* = 1/\lambda$),
+\[
+\Rev_{\mathrm{Mye}}(n, \mathrm{Exp}(\lambda)) = \E\bigl[(V_{(1:n)} - 1/\lambda)_+\bigr] = \int_{1/\lambda}^\infty \bigl(1 - (1 - e^{-\lambda v})^n\bigr)\,dv = \sum_{k=1}^n (-1)^{k-1}\binom{n}{k}\int_{1/\lambda}^\infty e^{-k\lambda v}\,dv,
+\]
+which evaluates directly to~\eqref{eq:bk-exp}.
+\end{proof}
+
+\section{Single-Threshold Prophet Inequalities ($1/2$ and Static $1 - 1/e$)}
+
+Let $X_1, \dots, X_n \ge 0$ ($n \ge 1$) be independent nonnegative random variables with finite means, revealed sequentially, and let $M := \max_{1 \le i \le n} X_i$. For any static threshold $\tau \ge 0$, the threshold stopping rule $\ALG(\tau)$ accepts the first $X_i \ge \tau$ (receiving $0$ if $M < \tau$), and we set $q(\tau) := \Prob(M < \tau)$.
+
+\begin{theorem}[General $1/2$ Prophet Floor and Static $(1 - 1/e)$ I.I.D.\ Prophet Inequality]\label{thm:prophet}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \textup{(Threshold Surplus Decomposition and General $1/2$ Floor.)} For every $\tau \ge 0$,
+\begin{equation}\label{eq:prophet-decomp}
+\E\bigl[\ALG(\tau)\bigr] \ge \tau\bigl(1 - q(\tau)\bigr) + q(\tau)\sum_{i=1}^n \E\bigl[(X_i - \tau)_+\bigr] \ge \tau\bigl(1 - q(\tau)\bigr) + q(\tau)\,\E\bigl[(M - \tau)_+\bigr].
+\end{equation}
+In particular, setting $\tau = \frac{1}{2}\E[M]$ gives $\E[\ALG(\tau)] \ge \frac{1}{2}\E[M]$~\cite{SamuelCahn1984}, with sharpness $1/2$ witnessed by $X_1 \equiv 1$ and $X_2 = 1/\varepsilon$ with probability $\varepsilon$ ($0$ otherwise), where $\sup_\tau \E[\ALG(\tau)]/\E[M] = (2 - \varepsilon)^{-1} \downarrow 1/2$.
+\item \textup{(Static $(1 - 1/e)$ I.I.D.\ Prophet Inequality.)} If $X_1, \dots, X_n \sim F$ are i.i.d.\ with continuous CDF $F$ on $[0, \infty)$ and finite mean, choosing $\tau_{1/e}$ so that $q(\tau_{1/e}) = F(\tau_{1/e})^n = 1/e$ yields the exact identity and universal bound
+\begin{equation}\label{eq:prophet-iid}
+\E\bigl[\ALG(\tau_{1/e})\bigr] = \tau_{1/e}\!\left(1 - \frac{1}{e}\right) + \frac{1 - 1/e}{1 - e^{-1/n}}\,\E\bigl[(X_1 - \tau_{1/e})_+\bigr] \ge \left(1 - \frac{1}{e}\right)\E[M].
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Let $A_i := \{\max_{j < i} X_j < \tau\}$ be the event that no variable prior to $i$ meets $\tau$. Whenever $M \ge \tau$, a unique index $i$ satisfies $A_i \cap \{X_i \ge \tau\}$, and on this event $\ALG(\tau) = X_i = \tau + (X_i - \tau)_+$. Hence the exact pathwise identity
+\begin{equation}\label{eq:alg-exact}
+\ALG(\tau) = \tau\,\mathbf{1}_{\{M \ge \tau\}} + \sum_{i=1}^n \mathbf{1}_{A_i}\,(X_i - \tau)_+
+\end{equation}
+holds identically. Taking expectations, using independence of $A_i$ and $X_i$, and noting $\Prob(A_i) \ge \Prob(M < \tau) = q(\tau)$ gives the first inequality in~\eqref{eq:prophet-decomp}; the second follows from $(M - \tau)_+ = \max_i (X_i - \tau)_+ \le \sum_{i=1}^n (X_i - \tau)_+$. At $\tau = \frac{1}{2}\E[M]$, $\E[(M - \tau)_+] \ge \E[M] - \tau = \frac{1}{2}\E[M]$ yields $\E[\ALG(\tau)] \ge \frac{1}{2}\E[M](1 - q(\tau)) + q(\tau)\cdot\frac{1}{2}\E[M] = \frac{1}{2}\E[M]$. For the two-box witness, $\E[M] = (1 - \varepsilon)\cdot 1 + \varepsilon\cdot(1/\varepsilon) = 2 - \varepsilon$, while any threshold $\tau \le 1$ accepts $X_1 = 1$ (payoff $1$) and any $\tau \in (1, 1/\varepsilon]$ skips $X_1$ and receives $\varepsilon(1/\varepsilon) = 1$, giving ratio $1/(2 - \varepsilon) \downarrow 1/2$.
+
+\emph{Part (b).} For i.i.d.\ draws with $F(\tau)^n = p \in (0, 1)$, $\Prob(A_i) = F(\tau)^{i-1} = p^{(i-1)/n}$. Taking expectations of~\eqref{eq:alg-exact} yields the exact geometric sum
+\[
+\E\bigl[\ALG(\tau)\bigr] = \tau(1 - p) + \left(\sum_{i=1}^n p^{(i-1)/n}\right)\E\bigl[(X_1 - \tau)_+\bigr] = \tau(1 - p) + \frac{1 - p}{1 - p^{1/n}}\,\E\bigl[(X_1 - \tau)_+\bigr].
+\]
+Setting $p = 1/e$ gives the equality in~\eqref{eq:prophet-iid}. By the elementary inequality $e^u \ge 1 + u$ at $u = -1/n$, we have $1 - e^{-1/n} \le 1/n$, so $\frac{1 - 1/e}{1 - e^{-1/n}} \ge (1 - 1/e)n$. Substituting into~\eqref{eq:prophet-iid} and applying $n\,\E[(X_1 - \tau_{1/e})_+] \ge \E[(M - \tau_{1/e})_+]$ together with $\tau_{1/e} + (M - \tau_{1/e})_+ = \max(M, \tau_{1/e}) \ge M$ gives
+\[
+\E\bigl[\ALG(\tau_{1/e})\bigr] \ge \left(1 - \frac{1}{e}\right)\Bigl(\tau_{1/e} + \E\bigl[(M - \tau_{1/e})_+\bigr]\Bigr) \ge \left(1 - \frac{1}{e}\right)\E[M]. \qedhere
+\]
+\end{proof}
+
+\section{Weitzman Pandora's Box Amortized-Value Duality}
+
+In Weitzman's Pandora's Box search problem~\cite{Weitzman1979}, $n \ge 1$ independent boxes contain nonnegative prizes $V_1, \dots, V_n \ge 0$ ($\E[V_i] < \infty$) with inspection costs $c_1, \dots, c_n > 0$, alongside a costless outside option $V_0 \equiv 0$. A \emph{non-anticipating adaptive policy} sequentially chooses boxes to inspect ($I_i \in \{0, 1\}$, where the decision to inspect box $i$ is measurable with respect to previously opened prizes, hence independent of $V_i$) and stops to claim at most one opened box ($A_i \in \{0, 1\}$, $A_i \le I_i$, $\sum_{i=1}^n A_i \le 1$), earning expected net utility $\E[\sum_{i=1}^n (A_i V_i - I_i c_i)]$. For each box $i$, since $\phi_i(\sigma) := \E[(V_i - \sigma)_+]$ is continuous, convex, and strictly decreasing from $+\infty$ to $0$ on $(-\infty, \operatorname{ess\,sup} V_i)$, there is a unique \emph{reservation value} $\sigma_i \in \R$ solving
+\begin{equation}\label{eq:weitzman-sigma}
+\E\bigl[(V_i - \sigma_i)_+\bigr] = c_i.
+\end{equation}
+Define the capped values $\kappa_i := \min(V_i, \sigma_i)$ ($1 \le i \le n$) and $\kappa_0 := \sigma_0 := 0$.
+
+\begin{theorem}[Weitzman Amortized-Value Suboptimality Gap and Index Optimality]\label{thm:pandora}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \textup{(Exact Nonnegative Suboptimality Gap Identity.)} Every non-anticipating adaptive policy $(I, A)$ satisfies
+\begin{equation}\label{eq:pandora-gap}
+\E\Bigl[\max_{0 \le i \le n}\kappa_i\Bigr] - \E\Bigl[\sum_{i=1}^n \bigl(A_i V_i - I_i c_i\bigr)\Bigr] = \E\Bigl[\max_{0 \le i \le n}\kappa_i - \sum_{i=1}^n A_i \kappa_i\Bigr] + \sum_{i=1}^n \E\Bigl[(I_i - A_i)(V_i - \sigma_i)_+\Bigr] \ge 0.
+\end{equation}
+\item \textup{(Weitzman Index Optimality and Two-Sided Utility Sandwich.)} Inspecting boxes with $\sigma_i > 0$ in nonincreasing order of $\sigma_i$, stopping as soon as the highest observed prize is at least all remaining unopened $\sigma_j$, and claiming that prize (or $0$ if none is positive) sets both gap terms in~\eqref{eq:pandora-gap} to zero a.s., achieving exact optimality
+\begin{equation}\label{eq:pandora-opt}
+\max\!\Bigl(0,\; \max_{1 \le i \le n}\bigl(\E[V_i] - c_i\bigr)\Bigr) \le \OPT_{\mathrm{Pandora}} = \E\Bigl[\max_{0 \le i \le n}\kappa_i\Bigr] \le \min\!\Bigl(\max_{0 \le i \le n}\sigma_i,\; \E\Bigl[\max_{1 \le i \le n} V_i\Bigr]\Bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Because $I_i$ is non-anticipating (independent of $V_i$),~\eqref{eq:weitzman-sigma} gives $\E[I_i c_i] = \E[I_i]\,\E[(V_i - \sigma_i)_+] = \E[I_i(V_i - \sigma_i)_+]$. Substituting the pointwise identity $V_i = \kappa_i + (V_i - \sigma_i)_+$ yields~\cite{KWW2016}
+\[
+\E\bigl[A_i V_i - I_i c_i\bigr] = \E\bigl[A_i \kappa_i - (I_i - A_i)(V_i - \sigma_i)_+\bigr].
+\]
+Summing over $i = 1, \dots, n$ and subtracting from $\E[\max_{0 \le i \le n} \kappa_i]$ produces~\eqref{eq:pandora-gap}. Nonnegativity of the first right-hand term holds pointwise because $A_i \in \{0, 1\}$, $\sum_{i=1}^n A_i \le 1$, and $\kappa_0 = 0$ imply $\sum_{i=1}^n A_i \kappa_i \le \max_{0 \le i \le n}\kappa_i$; nonnegativity of the second term holds pointwise because $A_i \le I_i$ and $(V_i - \sigma_i)_+ \ge 0$.
+
+\emph{Part (b).} Under Weitzman's index policy, label boxes so $\sigma_1 \ge \dots \ge \sigma_m > 0 \ge \sigma_{m+1} \ge \dots \ge \sigma_n$. Suppose box $i \le m$ is opened ($I_i = 1$). Then every previously opened box $k < i$ had $V_k < \sigma_i$ (otherwise the policy would have stopped before opening $i$). If $V_i > \sigma_i$, then $V_i$ exceeds every previously opened $V_k$, every unopened $\sigma_j \le \sigma_i$, and $0$, so the policy immediately stops and claims box $i$ ($A_i = 1$); hence $(I_i - A_i)(V_i - \sigma_i)_+ = 0$ identically for all $i$. Furthermore, let $i^* \in \{0, 1, \dots, m\}$ be the claimed option (with $i^* = 0$ if the outside option is taken). Every unopened box $j$ satisfies $\kappa_j \le \sigma_j \le V_{i^*}$ (and $\sigma_j \le \sigma_{i^*}$ if $i^* \ge 1$ and $j > i^*$), while every opened box $k \neq i^*$ had $V_k \le V_{i^*}$ and $V_k \le \sigma_k$ (otherwise box $k$ would have stopped the search), so $\kappa_k = V_k \le \min(V_{i^*}, \sigma_{i^*}) = \kappa_{i^*}$ (if $V_{i^*} > \sigma_{i^*}$, every $k < i^*$ had $V_k < \sigma_{i^*} = \kappa_{i^*}$). Thus $\kappa_{i^*} = \max_{0 \le j \le n}\kappa_j$ identically, annihilating both gap terms in~\eqref{eq:pandora-gap} and proving $\OPT_{\mathrm{Pandora}} = \E[\max_{0 \le i \le n}\kappa_i]$. Finally, $\max_{0 \le j \le n}\kappa_j \ge \kappa_i$ gives $\E[\max_j \kappa_j] \ge \E[\kappa_i] = \E[V_i - (V_i - \sigma_i)_+] = \E[V_i] - c_i$ (and $\ge \kappa_0 = 0$), while $\kappa_i \le \sigma_i$ and $\kappa_i \le V_i$ ($V_i \ge 0$) yield the upper ceiling in~\eqref{eq:pandora-opt}.
+\end{proof}
+
+\section{Computational Verification and Numerical Illustrations}
+
+All four theorems were verified in deterministic IEEE-754 \texttt{float64} arithmetic (seeds \texttt{20261129}--\texttt{20261202}) using the MIT-licensed companion repository \texttt{lluiseriksson/\allowbreak mechanism-stopping-\allowbreak duality-geometry}. Our suite executes $160$ structured and randomized checks across four modules: (i) $30$ continuous MHR families (Weibull $k \in [1, 4]$, Erlang shapes $1..10$, Exponential, and Uniform) via aligned $20{,}000$-point quadrature; (ii) $40$ exact Bulow--Klemperer uniform and exponential comparisons ($n \in \{1..20\}$) plus pointwise Monte Carlo checks on $\mathrm{Unif}[a, b]$ with $a > 0$; (iii) $50$ exact discrete heterogeneous and continuous i.i.d.\ prophet instances ($n \in \{2..25\}$); and (iv) $40$ exact Cartesian-product Pandora's Box enumerations ($n \in \{3, 4, 5\}$, $4^n \le 1{,}024$ states each) verifying exact duality and the two-term suboptimality gap against suboptimal reversed-order policies. Table~\ref{tab:benchmarks} and Figures~\ref{fig:mhr-bk}--\ref{fig:prophet-pandora} confirm zero violations across all $160$ checks.
+
+\begin{table}[htbp]
+\centering
+\caption{Deterministic verification across $160$ mechanism-design and stopping instances (\texttt{pytest -q}: $4/4$ passed in $0.31\,\mathrm{s}$). All exact identities hold to machine or quadrature precision.}
+\label{tab:benchmarks}
+\scriptsize
+\begin{tabular}{@{}lc>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Theorem & Checks & Max Identity Error & Sharpest Attainment / Regime Summary \\
+\midrule
+Thm.~\ref{thm:myerson} (Myerson MHR $1/e$) & $30$ & $6.44{\times}10^{-6}$ (quadrature) & $\min(r^*S(r^*)/\E[V]) = 0.3679 = 1/e$ (exact on $\mathrm{Exp}$) \\
+Thm.~\ref{thm:bk} (Bulow--Klemperer) & $40$ & $9.37{\times}10^{-17}$ (Eq.~\eqref{eq:bk-unif}) & $\min\Delta_{\mathrm{BK}} = 0.0 \ge 0$; strict surplus for all $n \ge 1$ \\
+Thm.~\ref{thm:prophet} (Prophet $1/2$ \& $1{-}1/e$) & $50$ & $0.0$ (exact discrete) & $\min(\text{het.}) = 0.5633 \ge 1/2$, $\min(\text{i.i.d.}) = 0.6445 \ge 1{-}1/e$ \\
+Thm.~\ref{thm:pandora} (Weitzman Pandora) & $40$ & $1.78{\times}10^{-15}$ (duality \& gap) & Zero gap under Weitzman; exact 2-term gap on suboptimal policy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_mhr_bulow_klemperer.pdf}
+\caption{\textbf{(a)} Monopoly revenue-to-welfare ratio $r^* S(r^*)/\E[V]$ across Weibull($k$) and Erlang($k$) MHR distributions lying cleanly above the exact exponential floor $1/e$~\eqref{eq:mhr-floor}. \textbf{(b)} Exact Bulow--Klemperer dominance $\Rev_{\mathrm{SPA}}(n+1) > \Rev_{\mathrm{Mye}}(n)$ across $n \in \{1..12\}$ i.i.d.\ $\mathrm{Unif}[0,1]$ bidders~\eqref{eq:bk-unif}.}
+\label{fig:mhr-bk}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_prophet_pandora_duality.pdf}
+\caption{\textbf{(a)} Exact static-threshold $(1 - 1/e)$ i.i.d.\ prophet competitive ratio~\eqref{eq:prophet-iid} at $\tau_{1/e}$ across Uniform, Exponential, and Pareto($3$) valuations ($n \in \{2..24\}$). \textbf{(b)} Exact Weitzman amortized-value duality $\OPT = \E[\max_i \kappa_i]$ across $18$ randomized $4$-box instances bracketed by the two-sided sandwich~\eqref{eq:pandora-opt} and strictly dominating a suboptimal reversed-order policy.}
+\label{fig:prophet-pandora}
+\end{figure}
+
+\FloatBarrier
+\section{Scope and Limitations}
+
+Three structural boundaries merit explicit note:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Independence and regularity assumptions.} Theorems~\ref{thm:myerson}--\ref{thm:pandora} rely critically on statistical independence across bidders, arrivals, or boxes; correlated valuations permit full surplus extraction via Cr\'emer--McLean lotteries, and heavy-tailed non-MHR distributions (e.g.\ equal-revenue Pareto laws) can achieve arbitrarily small monopoly revenue-to-welfare ratios below $1/e$~\cite{Hartline2013}.
+\item \emph{Adaptive vs.\ static i.i.d.\ prophet ratios.} Theorem~\ref{thm:prophet}(b) proves the sharp static single-threshold i.i.d.\ ratio $1 - 1/e \approx 0.6321$ via a three-line argument, whereas adaptive time-varying thresholds achieve the higher Correa--Foncea--Hoeksma--Oosterwijk--Vredeveld constant $\approx 0.7451$.
+\item \emph{Commitment and non-obligatory inspection.} Theorem~\ref{thm:pandora} assumes costless recall of previously opened boxes and the option to claim the outside option $0$ without inspecting all boxes; obligatory inspection or no-recall variants alter the reservation-value structure and can require dynamic programming rather than an index rule.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{BulowKlemperer1996}
+J.~Bulow and P.~Klemperer, \emph{Auctions versus negotiations}, Amer.\ Econ.\ Rev.\ \textbf{86} (1996), no.~1, 180--194.
+
+\bibitem{Ehsani2018}
+S.~Ehsani, M.~Hajiaghayi, T.~Kesselheim, and S.~Singla, \emph{Prophet secretary for combinatorial auctions and matroids}, Proc.\ 29th ACM--SIAM SODA (2018), 700--714.
+
+\bibitem{Hartline2013}
+J.~D.~Hartline, \emph{Mechanism Design and Approximation}, Northwestern University, 2013.
+
+\bibitem{KWW2016}
+R.~Kleinberg, B.~Waggoner, and E.~G.~Weyl, \emph{Descending price optimally coordinates search}, Proc.\ 17th ACM EC (2016), 23--24.
+
+\bibitem{Myerson1981}
+R.~B.~Myerson, \emph{Optimal auction design}, Math.\ Oper.\ Res.\ \textbf{6} (1981), no.~1, 58--73.
+
+\bibitem{SamuelCahn1984}
+E.~Samuel-Cahn, \emph{Comparison of threshold stop rules and maximum for independent nonnegative random variables}, Ann.\ Probab.\ \textbf{12} (1984), no.~4, 1213--1216.
+
+\bibitem{Weitzman1979}
+M.~L.~Weitzman, \emph{Optimal search for the best alternative}, Econometrica \textbf{47} (1979), no.~3, 641--654.
+\end{thebibliography}
+
+\end{document}

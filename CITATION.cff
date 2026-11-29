@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software or manuscript, please cite it as below."
+title: "Exact Myerson MHR 1/e Revenue Floors, Pointwise Bulow-Klemperer Competition Surpluses, Static (1 - 1/e) Prophet Inequalities, and Weitzman Amortized-Value Duality"
+authors:
+  - family-names: "Eriksson"
+    given-names: "Lluis"
+    affiliation: "Independent Researcher, Östersund, Sweden"
+date-released: "2026-11-29"
+version: "1.0.0"
+license: "MIT"
+repository-code: "https://github.com/lluiseriksson/mechanism-stopping-duality-geometry"
+url: "https://airr.science/papers/ARR-2026-0PC61FD2NR86GAEM/"
